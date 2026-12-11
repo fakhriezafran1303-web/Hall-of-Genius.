@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hall of Genius - Museum Tokoh Dunia</title>
+    <!-- Mengambil Font Klasik & Modern dari Google Fonts -->
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    
+    <style>
+        /* Pengaturan Tema Warna Museum */
+        :root {
+            --bg-wall: #121110;
+            --bg-card: #1c1a17;
+            --gold-primary: #d4af37;
+            --gold-hover: #f3d060;
+            --text-light: #f4f1ea;
+            --text-muted: #a39e93;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-wall);
+            /* Efek tekstur dinding museum halus */
+            background-image: radial-gradient(circle at top center, #26221c 0%, var(--bg-wall) 70%);
+            color: var(--text-light);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Header Museum */
+        header {
+            text-align: center;
+            padding: 4rem 1.5rem 2.5rem;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 3rem;
+            color: var(--gold-primary);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.8);
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Galeri Utama */
+        .museum-gallery {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3.5rem 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 2.5rem;
+        }
+
+        /* Bingkai Lukisan / Kartu Tokoh */
+        .portrait-frame {
+            background-color: var(--bg-card);
+            border: 3px solid #3a3226;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7), inset 0 0 15px rgba(0,0,0,0.8);
+            border-radius: 6px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .portrait-frame:hover {
+            transform: translateY(-8px);
+            border-color: var(--gold-primary);
+            box-shadow: 0 20px 40px rgba(212, 175, 55, 0.15);
+        }
+
+        .image-wrapper {
+            width: 100%;
+            height: 300px;
+            overflow: hidden;
+            border: 2px solid #2b251c;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: sepia(20%) contrast(105%);
+            transition: transform 0.5s ease, filter 0.3s ease;
+        }
+
+        .portrait-frame:hover .image-wrapper img {
+            transform: scale(1.06);
+            filter: sepia(0%) contrast(110%);
+        }
+
+        /* Plakat Nama di Bawah Foto */
+        .plaque {
+            background: linear-gradient(145deg, #2a241b, #1a1610);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            padding: 0.75rem;
+            border-radius: 4px;
+        }
+
+        .plaque h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            color: var(--gold-primary);
+            margin-bottom: 0.2rem;
+        }
+
+        .plaque span {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        /* ================= OVERLAY / MODAL ================= */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 9, 8, 0.88);
+            backdrop-filter: blur(6px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: var(--bg-card);
+            border: 2px solid var(--gold-primary);
+            max-width: 800px;
+            width: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            position: relative;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-img {
+            width: 100%;
+            height: 100%;
+            min-height: 350px;
+            object-fit: cover;
+            border-right: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .modal-info {
+            padding: 2.2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 2rem;
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+
+        .close-btn:hover {
+            color: var(--gold-primary);
+        }
+
+        .modal-era {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gold-primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .modal-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-light);
+        }
+
+        .modal-role {
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-desc {
+            font-size: 0.95rem;
+            color: #d6d2c9;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-quote {
+            font-style: italic;
+            background: rgba(212, 175, 55, 0.08);
+            border-left: 3px solid var(--gold-primary);
+            padding: 0.8rem 1rem;
+            font-size: 0.9rem;
+            color: var(--gold-hover);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(212, 175, 55, 0.15);
+        }
+
+        /* Responsif untuk Layar HP */
+        @media (max-width: 700px) {
+            header h1 {
+                font-size: 2rem;
+            }
+            .modal-content {
+                grid-template-columns: 1fr;
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+            .modal-img {
+                height: 250px;
+                min-height: auto;
+                border-right: none;
+                border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+            }
+            .modal-info {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Hall of Genius</h1>
+        <p>Jelajahi galeri abadi para pemikir, penemu, dan seniman besar yang mengubah arah peradaban manusia. Klik pada potret untuk membaca arsip lengkap.</p>
+    </header>
+
+    <!-- Wadah Kartu Tokoh (Akan diisi otomatis oleh JavaScript) -->
+    <main class="museum-gallery" id="gallery"></main>
+
+    <!-- Overlay / Modal Detail Tokoh -->
+    <div class="overlay" id="overlay">
+        <div class="modal-content">
+            <button class="close-btn" id="closeBtn" title="Tutup">&times;</button>
+            <img src="" alt="Foto Tokoh" class="modal-img" id="modalImg">
+            <div class="modal-info">
+                <div class="modal-era" id="modalEra"></div>
+                <h2 class="modal-title" id="modalTitle"></h2>
+                <div class="modal-role" id="modalRole"></div>
+                <p class="modal-desc" id="modalDesc"></p>
+                <blockquote class="modal-quote" id="modalQuote"></blockquote>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 Hall of Genius Digital Museum. Diarsipkan untuk Pendidikan & Sejarah.
+    </footer>
+
+    <script>
+        // DATA TOKOH (Anda bisa menambah, mengubah, atau menghapus data di sini dengan mudah)
+        const geniuses = [
+            {
+                name: "Albert Einstein",
+                years: "1879 – 1955",
+                role: "Fisikawan Teoretis",
+                image: "https://wikimedia.org",
+                bio: "Lahir di Jerman, Einstein mengembangkan teori relativitas, salah satu dari dua pilar fisika modern. Karyanya sangat berpengaruh terhadap filsafat ilmu pengetahuan dan rumus kesetaraan massa-energi miliknya (E = mc²) dikenal sebagai persamaan paling terkenal di dunia.",
